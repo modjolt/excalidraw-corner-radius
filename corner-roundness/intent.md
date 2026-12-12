@@ -1,0 +1,1 @@
+Set roundness (border radius) of a rectangle: when a rectangle has Round edges, let me choose how round its corners are (smaller / standard / larger), per rectangle, saved in the drawing (excalidraw/excalidraw#3600)

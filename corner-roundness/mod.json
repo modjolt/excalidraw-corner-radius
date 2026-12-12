@@ -1,0 +1,64 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "corner-roundness",
+  "title": "Corner radius for Excalidraw rectangles",
+  "author": "ModJolt",
+  "app": "excalidraw/excalidraw",
+  "upstream": "https://github.com/excalidraw/excalidraw.git",
+  "base": {
+    "ref": "v0.18.1",
+    "sha": "a2ec2889babf7d2295469c6d90ebe77fae57df84"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "radius-small-large",
+      "run": "node \"$MODJOLT_CHECKS/corners.mjs\" size",
+      "timeout": 300
+    },
+    {
+      "name": "default-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/corners.mjs\" default",
+      "timeout": 300
+    }
+  ],
+  "files": [
+    "packages/excalidraw/actions/actionProperties.tsx",
+    "packages/excalidraw/actions/types.ts",
+    "packages/excalidraw/components/Actions.tsx",
+    "packages/excalidraw/constants.ts",
+    "packages/excalidraw/locales/en.json",
+    "packages/excalidraw/shapes.tsx"
+  ],
+  "guards": [
+    "default-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "radius-small-large"
+    ],
+    "guards": [
+      "default-unchanged"
+    ],
+    "on": {
+      "version": "v0.18.1",
+      "commit": "a2ec2889babf7d2295469c6d90ebe77fae57df84",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "corepack yarn install --frozen-lockfile",
+    "test": "node_modules/.bin/vitest run --watch=false packages/excalidraw/data/transform.test.ts packages/excalidraw/element/bounds.test.ts packages/excalidraw/element/newElement.test.ts packages/excalidraw/tests/data/restore.test.ts packages/excalidraw/tests/clipboard.test.tsx packages/excalidraw/tests/flip.test.tsx packages/excalidraw/tests/actionStyles.test.tsx packages/excalidraw/tests/regressionTests.test.tsx packages/excalidraw/tests/contextmenu.test.tsx packages/excalidraw/tests/excalidraw.test.tsx packages/excalidraw/tests/history.test.tsx packages/excalidraw/tests/export.test.tsx packages/excalidraw/tests/scene/export.test.ts",
+    "hints": [
+      "package.json has a build script (yarn --cwd ./excalidraw-app build). If the app must be built before it runs: modjolt config build \"npm run build\""
+    ],
+    "run": "cd {copy} && corepack yarn start",
+    "build": "cd excalidraw-app && VITE_APP_DISABLE_SENTRY=true VITE_APP_DISABLE_PREVENT_UNLOAD=true ../node_modules/.bin/vite build --outDir \"$MODJOLT_BUILD/app\" --emptyOutDir > \"$MODJOLT_BUILD/vite-build.log\" 2>&1 || { s=$?; while IFS= read -r l; do echo \"$l\"; done < \"$MODJOLT_BUILD/vite-build.log\"; exit $s; }"
+  },
+  "hash": "ad4697728d9912813b2df2e8e67a7df6ecd8e18bf5cd8204ab4d6a1ba13a9e2a"
+}

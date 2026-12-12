@@ -1,0 +1,186 @@
+diff --git a/packages/excalidraw/actions/actionProperties.tsx b/packages/excalidraw/actions/actionProperties.tsx
+index 0c2ad3babfb9454fa8ca37bf51a9e62bc10d9fdd..c704fab9e02371ed08ea635e5775a7557bd83de9 100644
+--- a/packages/excalidraw/actions/actionProperties.tsx
++++ b/packages/excalidraw/actions/actionProperties.tsx
+@@ -59,6 +59,8 @@ import {
+ } from "../components/icons";
+ import {
+   ARROW_TYPE,
++  CORNER_RADIUS_SIZES,
++  DEFAULT_ADAPTIVE_RADIUS,
+   DEFAULT_FONT_FAMILY,
+   DEFAULT_FONT_SIZE,
+   FONT_FAMILY,
+@@ -1398,6 +1400,73 @@ export const actionChangeRoundness = register({
+   },
+ });
+ 
++type CornerRadiusOption = "S" | "M" | "L";
++
++const getCornerRadiusOption = (
++  element: ExcalidrawElement,
++): CornerRadiusOption | null => {
++  const value = element.roundness?.value;
++  if (value === undefined || value === DEFAULT_ADAPTIVE_RADIUS) {
++    return "M";
++  }
++  return value === CORNER_RADIUS_SIZES.S
++    ? "S"
++    : value === CORNER_RADIUS_SIZES.L
++    ? "L"
++    : null;
++};
++
++export const actionChangeCornerRadius = register({
++  name: "changeCornerRadius",
++  label: "Change corner radius",
++  trackEvent: false,
++  perform: (elements, appState, value: CornerRadiusOption) => {
++    return {
++      elements: changeProperty(elements, appState, (el) => {
++        if (
++          el.roundness?.type !== ROUNDNESS.ADAPTIVE_RADIUS ||
++          getCornerRadiusOption(el) === value
++        ) {
++          return el;
++        }
++        // "M" is the standard radius: store nothing, as for an untouched shape
++        return newElementWith(el, {
++          roundness:
++            value === "M"
++              ? { type: ROUNDNESS.ADAPTIVE_RADIUS }
++              : {
++                  type: ROUNDNESS.ADAPTIVE_RADIUS,
++                  value: CORNER_RADIUS_SIZES[value],
++                },
++        });
++      }),
++      appState,
++      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
++    };
++  },
++  PanelComponent: ({ elements, appState, updateData }) => (
++    <fieldset>
++      <legend>{t("labels.cornerRadius")}</legend>
++      <ButtonIconSelect<CornerRadiusOption>
++        group="corner-radius"
++        options={[
++          { value: "S", text: t("labels.small"), icon: FontSizeSmallIcon },
++          { value: "M", text: t("labels.medium"), icon: FontSizeMediumIcon },
++          { value: "L", text: t("labels.large"), icon: FontSizeLargeIcon },
++        ]}
++        value={getFormValue<CornerRadiusOption | null>(
++          elements,
++          appState,
++          (element) => getCornerRadiusOption(element),
++          (element) => element.roundness?.type === ROUNDNESS.ADAPTIVE_RADIUS,
++          "M",
++        )}
++        onChange={(value) => updateData(value)}
++      />
++    </fieldset>
++  ),
++});
++
+ const getArrowheadOptions = (flip: boolean) => {
+   return [
+     {
+diff --git a/packages/excalidraw/actions/types.ts b/packages/excalidraw/actions/types.ts
+index 71ac9f4ab48cf7832d09f268965d1f0a4f10a4d7..3d90ff8558236e39563dca72b86988efb86fbda0 100644
+--- a/packages/excalidraw/actions/types.ts
++++ b/packages/excalidraw/actions/types.ts
+@@ -101,6 +101,7 @@ export type ActionName =
+   | "goToCollaborator"
+   | "addToLibrary"
+   | "changeRoundness"
++  | "changeCornerRadius"
+   | "alignTop"
+   | "alignBottom"
+   | "alignLeft"
+diff --git a/packages/excalidraw/components/Actions.tsx b/packages/excalidraw/components/Actions.tsx
+index cd9120fbc6f893ba9519a499837427dba5a4f7e6..7abf48b25b6c2792f06c26b527ed52dafa6f926b 100644
+--- a/packages/excalidraw/components/Actions.tsx
++++ b/packages/excalidraw/components/Actions.tsx
+@@ -50,7 +50,7 @@ import {
+ } from "./icons";
+ import { KEYS } from "../keys";
+ import { useTunnels } from "../context/tunnels";
+-import { CLASSES } from "../constants";
++import { CLASSES, ROUNDNESS } from "../constants";
+ import { alignActionsPredicate } from "../actions/actionAlign";
+ 
+ export const canChangeStrokeColor = (
+@@ -171,6 +171,10 @@ export const SelectedShapeActions = ({
+         <>{renderAction("changeRoundness")}</>
+       )}
+ 
++      {targetElements.some(
++        (element) => element.roundness?.type === ROUNDNESS.ADAPTIVE_RADIUS,
++      ) && <>{renderAction("changeCornerRadius")}</>}
++
+       {(toolIsArrow(appState.activeTool.type) ||
+         targetElements.some((element) => toolIsArrow(element.type))) && (
+         <>{renderAction("changeArrowType")}</>
+diff --git a/packages/excalidraw/constants.ts b/packages/excalidraw/constants.ts
+index 616ced1a76c02f4d5066a3f625eefdebadc60920..2539602a8d1449d5f667d8cce4647df360acd396 100644
+--- a/packages/excalidraw/constants.ts
++++ b/packages/excalidraw/constants.ts
+@@ -346,6 +346,16 @@ export const ELEMENT_READY_TO_ERASE_OPACITY = 20;
+ export const DEFAULT_PROPORTIONAL_RADIUS = 0.25;
+ // Fixed radius for the ADAPTIVE_RADIUS algorithm. In pixels.
+ export const DEFAULT_ADAPTIVE_RADIUS = 32;
++// Corner radius choices for ADAPTIVE_RADIUS shapes, stored in `roundness.value`
++// ("M" stores nothing: the standard DEFAULT_ADAPTIVE_RADIUS).
++export const CORNER_RADIUS_SIZES = {
++  S: DEFAULT_ADAPTIVE_RADIUS / 2,
++  L: DEFAULT_ADAPTIVE_RADIUS * 2,
++} as const;
++// A radius larger than the standard one may take up to this share of the
++// shorter side (instead of DEFAULT_PROPORTIONAL_RADIUS), so small shapes get
++// rounder too.
++export const LARGE_RADIUS_MAX_PROPORTION = 0.4;
+ // roundness type (algorithm)
+ export const ROUNDNESS = {
+   // Used for legacy rounding (rectangles), which currently works the same
+diff --git a/packages/excalidraw/locales/en.json b/packages/excalidraw/locales/en.json
+index f14b797055cb82462fe84e37b1473c260cbce3cb..6710abeb092fe846484ca5c39aa6795adf92d0fa 100644
+--- a/packages/excalidraw/locales/en.json
++++ b/packages/excalidraw/locales/en.json
+@@ -36,6 +36,7 @@
+     "edges": "Edges",
+     "sharp": "Sharp",
+     "round": "Round",
++    "cornerRadius": "Corner radius",
+     "arrowheads": "Arrowheads",
+     "arrowhead_none": "None",
+     "arrowhead_arrow": "Arrow",
+diff --git a/packages/excalidraw/shapes.tsx b/packages/excalidraw/shapes.tsx
+index cfd639f2d29767d0ba09d046b0d5b19c56f576b1..c052341feebf1dd7d3e0df2ebe7b7faebfd7c5d5 100644
+--- a/packages/excalidraw/shapes.tsx
++++ b/packages/excalidraw/shapes.tsx
+@@ -32,6 +32,7 @@ import {
+ import {
+   DEFAULT_ADAPTIVE_RADIUS,
+   DEFAULT_PROPORTIONAL_RADIUS,
++  LARGE_RADIUS_MAX_PROPORTION,
+   LINE_CONFIRM_THRESHOLD,
+   ROUNDNESS,
+ } from "./constants";
+@@ -462,10 +463,15 @@ export const getCornerRadius = (x: number, element: ExcalidrawElement) => {
+   if (element.roundness?.type === ROUNDNESS.ADAPTIVE_RADIUS) {
+     const fixedRadiusSize = element.roundness?.value ?? DEFAULT_ADAPTIVE_RADIUS;
+ 
+-    const CUTOFF_SIZE = fixedRadiusSize / DEFAULT_PROPORTIONAL_RADIUS;
++    const proportion =
++      fixedRadiusSize > DEFAULT_ADAPTIVE_RADIUS
++        ? LARGE_RADIUS_MAX_PROPORTION
++        : DEFAULT_PROPORTIONAL_RADIUS;
++
++    const CUTOFF_SIZE = fixedRadiusSize / proportion;
+ 
+     if (x <= CUTOFF_SIZE) {
+-      return x * DEFAULT_PROPORTIONAL_RADIUS;
++      return x * proportion;
+     }
+ 
+     return fixedRadiusSize;
