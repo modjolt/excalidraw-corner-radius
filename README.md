@@ -1,0 +1,28 @@
+# Excalidraw corner radius
+
+> **Official ModJolt catalog mod.**
+
+Small, medium or large corner radius for round rectangles, per rectangle, in [Excalidraw](https://github.com/excalidraw/excalidraw) **0.18.1**. Medium is exactly today's radius.
+
+![Small, medium (stock) and large corner radius](images/after-small-medium-large.png)
+
+## Try this mod
+
+Paste this into Claude Code on your Mac:
+
+```text
+Give me Excalidraw with this exact mod: https://github.com/modjolt/excalidraw-corner-radius/tree/3de2e478964ae31be4beaf215f7048cbfb924e2b/corner-roundness and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.3.0-rc.23 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is d61b5f0a4ea73868d3a0e43f57cf1e1f7023357aa31bf9c51152476cabd07a4c. Use a fresh copy of the Excalidraw version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+```
+
+This link is pinned to one exact version (commit `3de2e478964ae31be4beaf215f7048cbfb924e2b`); this page can change, the pinned files can't.
+
+**Before you paste it:**
+- Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
+- It needs Claude Code on an Apple-silicon Mac, Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), Google Chrome and about 10 GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
+
+**What it does and doesn't do:** A **Corner radius** choice (S / M / L) under Edges when a selected rectangle has Round edges. S is 16 px, M is today's 32 px, L is 64 px (and on small boxes up to 40% of the shorter side instead of 25%). The choice is saved in the element's existing `roundness.value` field; stock Excalidraw opens the file (it caps L at a quarter of the shorter side). Rectangles and diamonds you don't touch are byte-for-byte as in stock. Three fixed sizes, one radius for all four corners, rectangles only; verified on v0.18.1 only. It answers [excalidraw#3600](https://github.com/excalidraw/excalidraw/issues/3600); the upstream path is [excalidraw#12089](https://github.com/excalidraw/excalidraw/pull/12089). It changes your own local copy of Excalidraw, not excalidraw.com.
+
+**[What it changes, its checks and evidence →](corner-roundness/README.md)** · Problems with this mod: open an issue here (no tokens, private files or personal drawings). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
+
+Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the Excalidraw project; the code change follows Excalidraw's MIT licence ([UPSTREAM-LICENSE](corner-roundness/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
