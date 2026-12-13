@@ -26,3 +26,7 @@ This link is pinned to one exact version (commit `3de2e478964ae31be4beaf215f7048
 **[What it changes, its checks and evidence →](corner-roundness/README.md)** · Problems with this mod: open an issue here (no tokens, private files or personal drawings). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
 
 Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the Excalidraw project; the code change follows Excalidraw's MIT licence ([UPSTREAM-LICENSE](corner-roundness/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
+
+---
+
+**[More mods in the ModJolt catalog →](https://github.com/modjolt/modjolt#the-catalog)** · **[Make your own →](https://github.com/modjolt/modjolt#make-your-own)**
