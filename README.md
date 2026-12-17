@@ -13,6 +13,8 @@
 
 Small, medium or large corner radius for round rectangles, per rectangle, in [Excalidraw](https://github.com/excalidraw/excalidraw) **0.18.1**. Medium is exactly today's radius.
 
+**Asked for in** [excalidraw #3600](https://github.com/excalidraw/excalidraw/issues/3600) ([our answer](https://github.com/excalidraw/excalidraw/issues/3600#issuecomment-7650337046)).
+
 ## Install
 
 **1.** Once, in Claude Code:
