@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the Excalidraw project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![Small, medium (stock) and large corner radius](images/after-small-medium-large.png)
 
@@ -42,7 +42,7 @@ A **Corner radius** choice (S / M / L) under Edges when a selected rectangle has
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: Excalidraw v0.18.1, mod tree `3de2e478964ae31be4beaf215f7048cbfb924e2b`. Evidence: `corner-roundness/images/after-small-medium-large.png` in that tree. Checks: `radius-small-large` and `default-unchanged`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: Excalidraw v0.18.1, mod tree `3de2e478964ae31be4beaf215f7048cbfb924e2b`. Evidence: `corner-roundness/images/after-small-medium-large.png` in that tree. Checks: `radius-small-large` and `default-unchanged`. |
 
 Checked with Node.js 22. Yarn via Corepack. Builds the app before its checks.
 
